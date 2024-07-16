@@ -1,3 +1,4 @@
+use core::fmt;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
@@ -11,12 +12,14 @@ fn default_max_timeout() -> u64 {
     60
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct Config {
     pub targets: Vec<Target>,
     pub auths: Vec<Auth>,
+    /// In seconds, per job
     #[serde(default = "default_default_timeout")]
     pub default_timeout: u64,
+    /// In seconds, per job
     #[serde(default = "default_max_timeout")]
     pub max_timeout: u64,
 }
@@ -27,6 +30,14 @@ pub enum Auth {
     Oidc(OidcAuth),
     #[serde(rename = "token")]
     Token(TokenAuth),
+}
+impl fmt::Debug for Auth {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Oidc(_arg0) => f.debug_tuple("Oidc").field(&"SENSITIVE").finish(),
+            Self::Token(_arg0) => f.debug_tuple("Token").field(&"SENSITIVE").finish(),
+        }
+    }
 }
 
 impl ToString for Auth {
@@ -56,7 +67,7 @@ pub struct TokenAuth {
     pub token: String,
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Target {
     pub name: String,
     pub chip: String,
